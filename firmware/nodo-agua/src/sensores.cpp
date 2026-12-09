@@ -228,6 +228,40 @@ static void escribirRegistro(uint16_t reg, uint16_t valor, const char* que) {
   if (r == mb.ku8MBSuccess) Serial.printf("%s: OK\n", que);
   else Serial.printf("%s: ERROR Modbus 0x%02X\n", que, r);
 }
+// Lee y enseña los registros 0x0000-0x0005 del SEN0681 tal cual llegan y como float (saturación, O2, temperatura).
+// Sirve para comprobar con el sensor real que el mapa es el de la wiki del SEN0680 (TODO VERIFICAR de config.h).
+static void leerRegistrosO2() {
+  uint8_t r = mb.readHoldingRegisters(REG_SATURACION, 6);
+  if (r != mb.ku8MBSuccess) {
+    Serial.printf("SEN0681: sin respuesta (error Modbus 0x%02X). E2 = no contesta nadie: revisar cableado, A/B y 12 V\n", r);
+    return;
+  }
+  const char* nombres[3] = {"saturacion (1 = 100 %)", "O2 mg/L", "temperatura C"};
+  for (int i = 0; i < 3; i++) {
+    uint16_t a = mb.getResponseBuffer(2 * i), b = mb.getResponseBuffer(2 * i + 1);
+    uint32_t crudo = ((uint32_t)a << 16) | b;
+    float f; memcpy(&f, &crudo, sizeof(float));
+    Serial.printf("  0x%04X: 0x%04X 0x%04X  -> %.3f  %s\n", REG_SATURACION + 2 * i, a, b, f, nombres[i]);
+  }
+}
+
+// Prueba la dirección MODBUS_DIRECCION a 2400, 4800, 9600 y 19200 baudios por si el sensor no viene a 4800.
+// Al acabar deja otra vez MODBUS_BAUDIOS. Si contesta a otra velocidad, se cambia MODBUS_BAUDIOS en config.h.
+static void buscarSensor() {
+  const uint32_t velocidades[] = {2400, 4800, 9600, 19200};
+  for (uint32_t v : velocidades) {
+    Serial2.end();
+    Serial2.begin(v, SERIAL_8N1, RS485_RX, RS485_TX);
+    mb.begin(MODBUS_DIRECCION, Serial2);
+    uint8_t r = mb.readHoldingRegisters(REG_OXIGENO_MGL, 2);
+    Serial.printf("  %5u baudios, direccion %d: %s\n", (unsigned)v, MODBUS_DIRECCION,
+                  r == mb.ku8MBSuccess ? "CONTESTA" : "nada");
+  }
+  Serial2.end();
+  Serial2.begin(MODBUS_BAUDIOS, SERIAL_8N1, RS485_RX, RS485_TX);
+  mb.begin(MODBUS_DIRECCION, Serial2);
+}
+
 static void imprimir(const Medida& m) {
   Serial.printf("T=%.2f C  O2=%.2f mg/L  pH=%.2f  nivel=%.0f mm  bat=%.0f mV  agua=%d  rs485_err=%d\n",
                 m.temperatura_c, m.oxigeno_mgl, m.ph, m.nivel_mm, m.bateria_mv,
@@ -237,9 +271,9 @@ static void imprimir(const Medida& m) {
 void modoCalibracion() {
   Serial.println("\n=== MODO CALIBRACION ===");
 #if HAY_CAUDALIMETRO
-  Serial.println("Comandos: leer | mv | caudal | ph7 | ph4 | nivel0 | sal | sal0 | o2_100 | o2_cero | ver | reset | salir");
+  Serial.println("Comandos: leer | mv | o2 | buscar | caudal | ph7 | ph4 | nivel0 | sal | sal0 | o2_100 | o2_cero | ver | reset | salir");
 #else
-  Serial.println("Comandos: leer | mv | ph7 | ph4 | nivel0 | sal | sal0 | o2_100 | o2_cero | ver | reset | salir");
+  Serial.println("Comandos: leer | mv | o2 | buscar | ph7 | ph4 | nivel0 | sal | sal0 | o2_100 | o2_cero | ver | reset | salir");
 #endif
   sensoresEncender();
   Serial.println("Esperando calentamiento de sensores (60 s)...");
@@ -271,6 +305,10 @@ void modoCalibracion() {
       float mm = nivelSinCero(leerMv(CANAL_NIVEL));
       if (isnan(mm)) { Serial.println("Nivel sin señal (menos de 3,5 mA): revisar el KIT0139"); }
       else { cal.nivel_cero_mm = mm; guardarCalibracion(); Serial.printf("Cero del nivel guardado: %.0f mm\n", mm); }
+    } else if (c == "o2") {                      // registros crudos del SEN0681 (comprobar el mapa)
+      leerRegistrosO2();
+    } else if (c == "buscar") {                  // ¿a qué velocidad contesta el SEN0681?
+      buscarSensor();
     } else if (c == "sal") {
       leerSalinidad();
     } else if (c == "sal0") {                    // agua de red (dulce): salinidad a 0

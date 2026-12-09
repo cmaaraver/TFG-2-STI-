@@ -2,7 +2,7 @@
 
 **Montaje simple (2026-11-13):** lo que se monta de verdad son los sensores, la LILYGO, la Raspberry y la gateway, más
 una fuente de 12 V de PC adaptada, un cargador USB con batería de respaldo, resistencias (27k y 10k) y un
-módulo RS485 a TTL de 3,3 V que está **por conseguir**. No hay ADS1115, aislador, reductor ni conmutadores.
+módulo RS485 HW-97 (MAX485, llegó el 2026-12-09). No hay ADS1115, aislador, reductor ni conmutadores.
 Detalle en `03-conexionado-nodo.md`, apartado 0. Lo de abajo es el material del diseño completo.
 
 **Estado a 2026-10-26: ya tenemos todo el material, no hay que comprar nada.** Cambios de esa fecha:

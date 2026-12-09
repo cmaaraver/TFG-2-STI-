@@ -39,7 +39,7 @@ def leer_hasta(puerto, texto, limite_s):
 def main():
     ap = argparse.ArgumentParser(description="Comandos del modo calibración de la LILYGO")
     ap.add_argument("puerto", help="COM7 en Windows, /dev/ttyUSB0 o /dev/ttyACM0 en Linux")
-    ap.add_argument("comandos", nargs="+", help="leer, mv, ph7, ph4, nivel0, sal, sal0, o2_100, o2_cero, ver, reset")
+    ap.add_argument("comandos", nargs="+", help="leer, mv, o2, buscar, ph7, ph4, nivel0, sal, sal0, o2_100, o2_cero, ver, reset")
     ap.add_argument("--sin-reset", action="store_true", help="no reiniciar la placa al abrir el puerto")
     args = ap.parse_args()
 

@@ -78,15 +78,15 @@
 
 <!-- RS485 -->
 <rect x="940" y="495" width="200" height="140" rx="8" class="box" stroke="#7b3fd1"/>
-<text x="954" y="518" class="t" font-weight="600">RS485 (por conseguir)</text>
+<text x="954" y="518" class="t" font-weight="600">RS485 HW-97 (MAX485)</text>
 <text x="954" y="540" class="lab" fill="#7b3fd1">DI ← GPIO13</text><text x="954" y="560" class="lab" fill="#7b3fd1">RO → GPIO14</text><text x="954" y="580" class="lab" fill="#7b3fd1">DE+RE ← GPIO25</text>
-<text x="954" y="602" class="m">VCC → 3V3 (mejor MAX3485)</text><text x="954" y="622" class="m">bornas A, B</text>
+<text x="954" y="602" class="m">VCC → 3V3 (no a 5 V)</text><text x="954" y="622" class="m">bornas A, B</text>
 <path d="M888 530 H940" class="w b"/><path d="M888 570 H940" class="w b"/><path d="M888 610 H940" class="w b"/>
 <rect x="1180" y="495" width="190" height="140" rx="8" class="box"/>
 <text x="1194" y="518" class="t" font-weight="600">O2 + T SEN0681</text>
 <text x="1194" y="540" class="m">marrón → +12 V</text><text x="1194" y="560" class="m">negro → GND</text><text x="1194" y="580" class="m">amarillo → A</text><text x="1194" y="600" class="m">azul → B</text><text x="1194" y="620" class="m">4800 8N1, dir. 1</text>
 <path d="M1140 575 H1180" class="w b"/><path d="M1140 595 H1180" class="w b" stroke-dasharray="6 4"/>
-<text x="940" y="655" class="m">Módulo de dirección automática: GPIO25 sin usar; GPIO13 a su</text><text x="940" y="673" class="m">entrada (T/DI) y GPIO14 a su salida (R/RO). Si no lee, cruzar 13/14.</text>
+<text x="940" y="655" class="m">DE y RE unidos en el módulo. A y B en las bornas verdes.</text><text x="940" y="673" class="m">Si no lee, cambiar A con B (no cruzar 13/14).</text>
 
 <!-- caudal: no hay caudalímetro (2026-11-17) -->
 <rect x="1000" y="715" width="370" height="60" rx="8" fill="#f1f3f2" stroke="#c5ceca" stroke-dasharray="6 4"/>

@@ -522,11 +522,11 @@
 <path d="M97,200 L97,166 L308,166 L308,262 L330,262" fill="none" stroke="#1e5fd0" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="40" y="436" class="s" text-anchor="start" style="font-size:11px;font-weight:700">amarillo → A</text>
 <text x="40" y="451" class="s" text-anchor="start" style="font-size:11px;font-weight:700">azul → B</text>
-<rect x="290" y="95" width="260" height="375" rx="10" fill="#fff" stroke="#c0392b" stroke-width="1.5"/>
-<text x="302" y="117" class="b" text-anchor="start">Módulo RS485 ↔ TTL</text>
-<text x="302" y="135" class="m" text-anchor="start">3,3 V (MAX3485) · POR CONSEGUIR</text>
+<rect x="290" y="95" width="260" height="375" rx="10" fill="#fff" stroke="#9aa8a2" stroke-width="1.5"/>
+<text x="302" y="117" class="b" text-anchor="start">Módulo RS485 · HW-97</text>
+<text x="302" y="135" class="m" text-anchor="start">chip MAX485 · VCC a 3V3, no a 5 V</text>
 <rect x="345" y="200" width="190" height="180" rx="6" fill="#1a5aa6" stroke="#0d2a4d" stroke-width="1.5"/>
-<text x="440" y="290" class="pin" text-anchor="middle">MAX3485</text>
+<text x="440" y="290" class="pin" text-anchor="middle">MAX485</text>
 <rect x="330" y="223" width="26" height="24" fill="#2f8f3a" stroke="#1d5c25"/><circle cx="343" cy="235" r="6" fill="#d9b44a"/>
 <text x="366" y="240" class="pin" text-anchor="start">A</text>
 <rect x="330" y="250" width="26" height="24" fill="#2f8f3a" stroke="#1d5c25"/><circle cx="343" cy="262" r="6" fill="#d9b44a"/>
@@ -893,8 +893,8 @@
 <text x="1634" y="544" class="m" text-anchor="start">ningún cable de GPIO > 3,3 V;</text>
 <text x="1634" y="562" class="m" text-anchor="start">la columna 23 lleva 12 V.</text>
 <text x="1634" y="580" class="m" text-anchor="start">Bomba: aparte, sin conexión.</text>
-<text x="30" y="1345" class="m" text-anchor="start">El módulo RS485 está por conseguir: sin él, el SEN0681 no se lee (el firmware marca fallo RS485 y compensa el pH con 25 °C). Si es de dirección automática (pines TXD/RXD), la columna 8 y el GPIO25 sobran.</text>
-<text x="30" y="1367" class="m" text-anchor="start">Si el SEN0681 no responde: cambiar entre sí los cables de las columnas 6 y 7, o A y B (no se rompe nada). Nada de 230 V dentro de la caja: la fuente y el cargador se enchufan fuera, a la regleta del inversor.</text>
+<text x="30" y="1345" class="m" text-anchor="start">Módulo RS485 HW-97 (MAX485): VCC a 3V3 (sus pull-up de 10 kΩ van a VCC; a 5 V el RO metería 5 V en el GPIO14). DE y RE unidos a la columna 8. A y B en las bornas verdes.</text>
+<text x="30" y="1367" class="m" text-anchor="start">Si el SEN0681 no responde: cambiar A con B (no se rompe nada); no cruzar DI y RO. Comandos o2 y buscar en docs/13. Nada de 230 V dentro de la caja: la fuente y el cargador se enchufan fuera, a la regleta del inversor.</text>
 <text x="30" y="1389" class="m" text-anchor="start">Puntas de los cables de los sensores: estañadas o con un pin macho crimpado, que el cable de hilos sueltos no agarra bien en la protoboard. Fuentes: wikis de DFRobot (SEN0681, SEN0204, KIT0139, SEN0262, SEN0169-V2) y config.h.</text>
 <text x="30" y="1411" class="m" text-anchor="start">Pasos del montaje: docs/12-guia-montaje.md</text>
 </svg>
