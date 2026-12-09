@@ -79,6 +79,8 @@ Para volver a la simulación: `pio run -e lilygo_t3_simulado -t upload --upload-
 | `mv` | Tensiones crudas en los pines: pH en mV, nivel en mV y mA, y el pin de presencia de agua (0/1) |
 | `ph7` / `ph4` | Guarda el punto del tampón 7 / 4 |
 | `nivel0` | Guarda el cero del nivel (bidón vacío) |
+| `o2` | Registros crudos del SEN0681 (saturación, O2 y temperatura) para comprobar el mapa Modbus |
+| `buscar` | Prueba el SEN0681 a 2400, 4800, 9600 y 19200 baudios para ver a cuál contesta |
 | `sal` / `sal0` | Lee la salinidad del SEN0681 / la pone a 0 |
 | `o2_100` / `o2_cero` | Calibración del oxígeno al 100 % / a cero (SEN0681) |
 | `ver` | Enseña lo guardado: `ph7=… ph4=… nivel0=…` |
@@ -97,7 +99,7 @@ Antes de calibrar nada, escribir `mv` y luego `leer`, y comparar con esto:
 | pH, en `mv` | 1300-1700 mV con la sonda en agua del grifo | ~0 mV: cable A suelto o placa sin 3V3. ~3000 mV o fijo: sonda sin enroscar |
 | nivel, en `mv` | ~480 mV (4 mA) con la sonda fuera del agua | <420 mV (`nivel=nan`): sonda sin 12 V, I+ e I− cambiados o falta el puente de GND |
 | agua, en `mv` | `pin=1` con agua detrás de la pared del bidón, `pin=0` sin agua | ver apartado 4 |
-| `rs485_err` | 1 sin módulo RS485 (normal); 0 con el módulo | ver apartado 5 |
+| `rs485_err` | 0 con el HW-97 y el SEN0681 conectados | ver apartado 5 |
 
 ## 2. pH (SEN0169-V2) con los tampones 7 y 4
 
@@ -176,17 +178,33 @@ No tiene calibración numérica: solo dice si hay agua (1) o no (0) a la altura 
 
 ## 5. Oxígeno y temperatura (SEN0681 por RS485)
 
-**Solo cuando tengamos el módulo RS485 a TTL de 3,3 V** y esté conectado como en `docs/12`, paso 5.
+Con el módulo RS485 **HW-97** (MAX485, llegó el 2026-12-09) alimentado a 3,3 V y conectado como en `docs/12`, paso 5.
 
 ### 5.1. Comprobar la comunicación
 
 1. Escribir `leer`. Tiene que salir `rs485_err=0` y valores lógicos: `T=` la temperatura del agua (comparar con un
    termómetro: ±0,5 °C) y `O2=` entre 6 y 11 mg/L en agua del grifo que haya estado al aire.
-2. Si sale `rs485_err=1`: intercambiar los cables de las columnas 6 y 7 (DI y RO); si sigue igual, intercambiar A y
-   B en el módulo. Comprobar 3,3 V en el VCC del módulo y 12 V en el marrón del sensor. No se rompe nada.
-3. Si sigue sin responder, puede que el sensor no esté a 4800 baudios o en la dirección 1 (valores de fábrica de la
-   wiki del SEN0680). Se cambian en `MODBUS_BAUDIOS` y `MODBUS_DIRECCION` de `config.h`. **TODO VERIFICAR** con el
-   sensor real.
+2. Escribir **`o2`**. Enseña los registros tal cual llegan del sensor:
+   ```
+     0x0000: 0x3F80 0x0000  -> 1.000  saturacion (1 = 100 %)
+     0x0002: 0x410E 0x6666  -> 8.900  O2 mg/L
+     0x0004: 0x41AC 0x0000  -> 21.500  temperatura C
+   ```
+   Si los tres números tienen sentido, el mapa de registros de la wiki del SEN0680 vale también para el SEN0681:
+   apuntarlo en la memoria y quitar el `TODO VERIFICAR` de `config.h`. Si sale `error Modbus 0xE2`, el sensor no
+   contesta (siguiente punto).
+3. Si sale `rs485_err=1` o `0xE2`: comprobar que DE y RE están unidos y van a la columna 8, que el DI va a la 6 y el
+   RO a la 7 (**no** cruzarlos), 3,3 V en el VCC del módulo y 12 V en el marrón del sensor. Luego cambiar **A con B**
+   en las bornas verdes (no se rompe nada).
+4. Si sigue sin contestar, escribir **`buscar`**: prueba la dirección 1 a 2400, 4800, 9600 y 19200 baudios.
+   ```
+      2400 baudios, direccion 1: nada
+      4800 baudios, direccion 1: CONTESTA
+      9600 baudios, direccion 1: nada
+     19200 baudios, direccion 1: nada
+   ```
+   Si contesta a otra velocidad que no sea 4800, se cambia `MODBUS_BAUDIOS` en `config.h` y se vuelve a grabar. Si
+   no contesta a ninguna, probar el plan B de `docs/12` (módulo a 5 V con divisor en el RO).
 
 ### 5.2. Salinidad a 0 (agua de red)
 

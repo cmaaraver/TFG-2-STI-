@@ -138,7 +138,8 @@ raspberry/                    ← todo el servidor (ver raspberry/README.md para
       (comando `nivel0` del modo calibración y `BIDON` en `raspberry/web/static/app.js`; `docs/13-guia-calibracion.md`).
 - [x] Montaje real (2026-11-13): todo se lee con la LILYGO, sin ADS1115 ni aislador (entorno `lilygo_t3_simple`,
       `docs/03` apartado 0, `docs/img/conexionado-simple.png`). LILYGO por USB con respaldo; sensores con fuente de 12 V de PC.
-- [ ] Módulo RS485 a TTL de 3,3 V: por conseguir (sin él no se lee el SEN0681).
+- [x] Módulo RS485: **HW-97** (MAX485, DI/DE/RE/RO y VCC/B/A/GND), llegó el 2026-12-09. Alimentado a 3V3 (sus pull-up
+      de 10k van a VCC), DE+RE unidos a GPIO25 (`docs/12` paso 5). Falta probarlo con el SEN0681 (`o2`, `buscar`, `sal0`).
 - [x] Sin caudalímetro (2026-11-17): `HAY_CAUDALIMETRO 0` en `config.h`, el caudal va como "sin dato" (0xFFFF) y la web
       no lo enseña. El payload no cambia. Idea pendiente de que Carlos la quiera: SEN0509 (tubo de 6 mm) en el retorno
       como "bomba en marcha sí/no" con el bit "bomba sin caudal".

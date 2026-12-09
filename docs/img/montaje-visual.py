@@ -75,9 +75,9 @@ wire([(97,200),(97,166),(308,166),(308,262),(330,262)],'azul')
 t(40,436,'amarillo → A','s','start','font-size:11px;font-weight:700'); t(40,451,'azul → B','s','start','font-size:11px;font-weight:700')
 
 # RS485
-box(290,260,'Módulo RS485 ↔ TTL','3,3 V (MAX3485) · POR CONSEGUIR','#c0392b')
+box(290,260,'Módulo RS485 · HW-97','chip MAX485 · VCC a 3V3, no a 5 V')
 a('<rect x="345" y="200" width="190" height="180" rx="6" fill="#1a5aa6" stroke="#0d2a4d" stroke-width="1.5"/>')
-t(440,290,'MAX3485','pin')
+t(440,290,'MAX485','pin')
 for n,y in (('A',235),('B',262)):
     a(f'<rect x="330" y="{y-12}" width="26" height="24" fill="#2f8f3a" stroke="#1d5c25"/><circle cx="343" cy="{y}" r="6" fill="#d9b44a"/>')
     t(366,y+5,n,'pin','start')
@@ -262,8 +262,8 @@ for s_,cls in [('Colores de los sensores: los de','m'),('su propio cable. Los du
     if s_: t(GX+14,y,s_,cls,'start')
     y+=18
 
-t(30,1345,'El módulo RS485 está por conseguir: sin él, el SEN0681 no se lee (el firmware marca fallo RS485 y compensa el pH con 25 °C). Si es de dirección automática (pines TXD/RXD), la columna 8 y el GPIO25 sobran.','m','start')
-t(30,1367,'Si el SEN0681 no responde: cambiar entre sí los cables de las columnas 6 y 7, o A y B (no se rompe nada). Nada de 230 V dentro de la caja: la fuente y el cargador se enchufan fuera, a la regleta del inversor.','m','start')
+t(30,1345,'Módulo RS485 HW-97 (MAX485): VCC a 3V3 (sus pull-up de 10 kΩ van a VCC; a 5 V el RO metería 5 V en el GPIO14). DE y RE unidos a la columna 8. A y B en las bornas verdes.','m','start')
+t(30,1367,'Si el SEN0681 no responde: cambiar A con B (no se rompe nada); no cruzar DI y RO. Comandos o2 y buscar en docs/13. Nada de 230 V dentro de la caja: la fuente y el cargador se enchufan fuera, a la regleta del inversor.','m','start')
 t(30,1389,'Puntas de los cables de los sensores: estañadas o con un pin macho crimpado, que el cable de hilos sueltos no agarra bien en la protoboard. Fuentes: wikis de DFRobot (SEN0681, SEN0204, KIT0139, SEN0262, SEN0169-V2) y config.h.','m','start')
 t(30,1411,'Pasos del montaje: docs/12-guia-montaje.md','m','start')
 a('</svg>')

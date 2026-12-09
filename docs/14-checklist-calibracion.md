@@ -7,7 +7,7 @@ hacer, en orden, con un dibujo de cada parte. Hay una versión en PDF para impri
 (Los dibujos se vuelven a generar con `python3 img/calibracion-visual.py img/` y son editables en `img/calib-*.svg`.)
 
 **Tiempo total**: unos 45 min sin el oxígeno (pH 20 min, nivel 15 min, presencia de agua 5 min) y unos 20 min más
-con el SEN0681 cuando tengamos el módulo RS485.
+con el SEN0681 y el módulo RS485 HW-97 (llegó el 2026-12-09).
 
 **Cómo se trabaja**: en cada paso, la persona hace lo de su columna y escribe en el chat **"listo"**. Claude manda el
 comando, enseña lo que sale y dice si está bien o hay que repetir. Claude no guarda nada (`ph7`, `ph4`, `nivel0`)
@@ -131,8 +131,9 @@ Si todavía no está el módulo RS485, este apartado se salta y se pasa al 8.
 
 Oxígeno en agua dulce saturada de aire: **10,1 mg/L a 15 °C · 9,1 mg/L a 20 °C · 8,3 mg/L a 25 °C · 7,6 mg/L a 30 °C**.
 
-Si en el 7.1 sale `rs485_err=1`: con la fuente apagada, la persona intercambia los dupont de las columnas 6 y 7
-(DI y RO) y se repite; si sigue, intercambia A y B en el módulo. No se rompe nada.
+Si en el 7.1 sale `rs485_err=1`: con la fuente apagada, la persona comprueba que DE y RE están unidos y van a la
+columna 8, y luego intercambia A y B en las bornas verdes del HW-97 (no se rompe nada; DI y RO **no** se cruzan).
+Si sigue, Claude manda `o2` y `buscar` (`docs/13`, apartado 5.1).
 
 ## 8. Cerrar (5 min)
 

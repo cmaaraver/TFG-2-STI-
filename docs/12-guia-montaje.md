@@ -17,7 +17,7 @@ apartado 0): todo se lee directamente con la LILYGO, sin ADS1115 ni aislador, y 
 |---|---|---|
 | LILYGO T3 V1.6.1 | El nodo (ESP32 + radio LoRa + pantalla) | Se conecta a la protoboard con cables dupont |
 | SEN0681 | Sonda de oxígeno y temperatura (RS485) | marrón +12 V, negro GND, amarillo A, azul B |
-| Módulo RS485 a TTL de 3,3 V | Traduce el RS485 del SEN0681 a la LILYGO | **Por conseguir** (MAX3485 o parecido) |
+| Módulo RS485 **HW-97** (chip MAX485, llegó el 2026-12-09) | Traduce el RS485 del SEN0681 a la LILYGO | Un lado: **DI, DE, RE, RO**. Otro lado: **VCC, B, A, GND**. En medio, bornas verdes **A** y **B** |
 | KIT0139 | Sonda de nivel (4-20 mA) | rojo fino +12 V, negro salida, rojo grueso = **tubo de aire** |
 | **Conversor 4-20 mA → V (SEN0262)** | **La placa azul pequeña que viene en la misma caja del KIT0139** (sale en su lista de contenido). Tiene dos bornas de tornillo **I+** e **I−** y un conector de 3 pines **GND / VCC / SIG** | Convierte la corriente de la sonda en 0,48-2,4 V |
 | SEN0169-V2 | Sonda de pH con conector BNC + su placa (conector de 3 pines **− / + / A**) | |
@@ -174,17 +174,50 @@ que mirar.
 1. Enroscar el BNC de la sonda en la placa del pH.
 2. Conector de 3 pines de la placa: **− → − de arriba**, **+ → + de abajo (3V3)**, **A → columna 19**.
 
-### Paso 5. Oxígeno (SEN0681) y módulo RS485
+### Paso 5. Oxígeno (SEN0681) y módulo RS485 (HW-97)
 
-Solo cuando tengamos el módulo RS485. Hasta entonces, las columnas 6, 7 y 8 se quedan libres y el SEN0681 sin
-conectar.
+El módulo es un **HW-97**, el típico módulo azul con el chip **MAX485** (comprobar que la serigrafía del chip de
+8 patas pone MAX485). Cosas a saber antes de cablearlo (ficha del módulo de ProtoSupplies y hoja de datos del MAX485):
+
+- El MAX485 está hecho para **5 V** (4,75-5,25 V), pero el módulo lleva **resistencias de 10 kΩ de pull-up a VCC en
+  las patas de datos** (RO, RE, DE, DI). Si se alimenta a 5 V, el RO mete 5 V en el GPIO14 y el ESP32 solo aguanta
+  3,3 V. Por eso **lo alimentamos a 3,3 V**: así todo trabaja a 3,3 V y no se puede romper la LILYGO. A 3,3 V el chip
+  va fuera de su hoja de datos, pero con cables cortos y a 4800 baudios funciona en la práctica (es lo que se hace
+  con el ESP32 casi siempre). Si no comunicara, está el plan B de abajo.
+- Lleva una **resistencia de 120 Ω entre A y B** (terminación). Como solo hay un sensor y un cable corto, se deja.
+- Las bornas verdes **A** y **B** son las mismas A y B de la tira de 4 pines: se usa una u otra, no las dos.
+
+Conexiones:
 
 1. SEN0681: **marrón → + de arriba** (12 V) y **negro → − de arriba**.
-2. SEN0681 al módulo: **amarillo → A** y **azul → B** (bornas de tornillo del módulo).
-3. Módulo: **VCC → + de abajo (3V3)**, **GND → − de arriba**, **DI → columna 6**, **RO → columna 7**.
-4. En el módulo, unir **DE con RE** con un cablecito y llevarlo a la **columna 8**.
+2. SEN0681 al módulo: **amarillo → A** y **azul → B** en las **bornas verdes** (tornillo bien apretado).
+3. Tira VCC/B/A/GND del módulo: **VCC → + de abajo (3V3)** y **GND → − de arriba** (la masa tiene que ser la misma
+   que la de la fuente de 12 V y la LILYGO; las dos − ya están unidas con el puente del paso 1). A y B de esta tira
+   se quedan libres porque ya están en las bornas.
+4. Tira DI/DE/RE/RO: **DI → columna 6** y **RO → columna 7**.
+5. **Unir DE con RE**: un cablecito (o un puente de estaño) entre los dos pines, y de ahí **→ columna 8**. DE activa
+   el emisor con 1 y RE el receptor con 0, así que con un solo pin (GPIO25) el firmware elige: 1 = hablar, 0 = escuchar.
 
-Si el módulo es de **dirección automática** (solo tiene TXD y RXD, sin DE ni RE), la columna 8 y el GPIO25 sobran.
+Resumen del HW-97:
+
+| Pin del HW-97 | Va a | Pin de la LILYGO |
+|---|---|---|
+| DI | columna 6 | IO13 (TX de la LILYGO) |
+| RO | columna 7 | IO14 (RX de la LILYGO) |
+| DE + RE (unidos) | columna 8 | IO25 |
+| VCC | + de abajo | 3.3V |
+| GND | − de arriba | GND |
+| A (borna verde) | amarillo del SEN0681 | |
+| B (borna verde) | azul del SEN0681 | |
+
+**No cruzar DI y RO "a ver si va"**: RO es una salida del módulo y IO13 otra salida de la LILYGO; cruzados se pelean.
+Si no comunica, lo que se prueba es cambiar **A con B** (eso sí es seguro).
+
+**Plan B, solo si a 3,3 V no hay manera** (y después de haber probado A/B y el comando `buscar` de `docs/13`):
+VCC del módulo al pin **5V** de la LILYGO y el RO al GPIO14 **a través de un divisor**: RO → 10 kΩ → columna 7, y
+de la columna 7 una de **20 kΩ** (o dos de 10 kΩ en serie) a GND. Así llegan unos 3,1 V. El DI y el DE/RE se quedan
+igual (el MAX485 a 5 V entiende 3,3 V como un 1). Medir con el polímetro que en la columna 7 nunca hay más de 3,3 V
+antes de pinchar el dupont gris.
 
 ### Paso 6. Cables a la LILYGO (sin pincharlos todavía)
 
@@ -236,8 +269,9 @@ un trozo de cinta.
    - `nivel`: sonda fuera del agua, cerca de 0 mm; dentro del bidón, la altura del agua sobre la sonda.
    - `agua`: 1 con agua delante del SEN0204 y 0 sin agua. Si sale al revés, se cambia `AGUA_ACTIVO_ALTO` a 0 en
      `src/sensores.cpp`.
-   - `rs485_err=1` mientras no esté el módulo RS485 (normal). Con el módulo puesto tiene que salir 0; si no,
-     cambiar entre sí los cables de las columnas 6 y 7, y si sigue igual, A y B. No se rompe nada.
+   - `rs485_err=1` si el SEN0681 no contesta. Con el módulo puesto tiene que salir 0; si no, revisar las
+     columnas 6, 7 y 8 y luego cambiar A con B en las bornas verdes (no se rompe nada). Más pruebas (`o2` y
+     `buscar`): `docs/13-guia-calibracion.md`, apartado 5.
    - `bat=0 mV` es normal: en este montaje no se mide la batería.
 4. Calibrar el pH: sonda en tampón 7 → `ph7`; enjuagar, sonda en tampón 4 → `ph4`. `ver` enseña lo guardado.
 5. Cero del nivel: con el bidón vacío y la sonda en el fondo, escribir `nivel0` (se guarda en la flash, no hace
@@ -267,10 +301,10 @@ un trozo de cinta.
 | `agua` siempre 1 | La 10 kΩ no llega a la −, o el sensor detecta la mano u otra cosa cerca |
 | `nivel` raro o negativo | Tubo de aire doblado o mojado; I+ e I− cambiados; falta el puente de GND |
 | `pH` que baila | Probar a desenchufar la bomba: sin aislador, el pH comparte masa con las otras sondas (`docs/03`) |
-| `rs485_err=1` con el módulo puesto | Cambiar 6 y 7, después A y B; comprobar 3V3 en el VCC del módulo |
+| `rs485_err=1` con el módulo puesto | DE y RE unidos y en la columna 8; cambiar A con B; 3V3 en el VCC del módulo y 12 V en el marrón; comando `buscar` |
 | Una lectura va y viene | Un cable flojo en la protoboard: estañar la punta o cambiar de agujero |
 | La LILYGO se reinicia | Cargador USB flojo o cable USB malo |
 
 ---
 Fuentes: wikis de DFRobot (SEN0681, SEN0204, KIT0139, SEN0262, SEN0169-V2), esquema oficial `T3_V1.6.1.pdf` de
-LilyGO y `firmware/nodo-agua/include/config.h` (entorno `lilygo_t3_simple`).
+LilyGO, ficha del módulo MAX485 de ProtoSupplies (https://protosupplies.com/product/max485-ttl-to-rs-485-interface-module/) y `firmware/nodo-agua/include/config.h` (entorno `lilygo_t3_simple`).

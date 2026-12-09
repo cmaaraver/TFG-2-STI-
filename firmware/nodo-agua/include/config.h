@@ -60,8 +60,9 @@
     #define PIN_EN_12V    -1   // sin conmutadores: los sensores van siempre encendidos con la fuente de 12 V.
     #define PIN_EN_5V     -1   // (antes eran GPIO4 y GPIO25, que en este montaje son la presencia de agua y el DE)
     #undef  RS485_DE
-    #define RS485_DE      25   // DE+RE de un módulo MAX485. Con un módulo de dirección automática este pin
-                               // se queda sin conectar y no molesta (solo parpadea el LED de la placa al enviar)
+    #define RS485_DE      25   // DE+RE unidos del módulo HW-97 (MAX485, llegó el 2026-12-09): 1 = enviar, 0 = escuchar.
+                               // El HW-97 va a 3V3: sus pull-up de 10k van a VCC y a 5 V el RO metería 5 V en GPIO14
+                               // (ficha del módulo MAX485 de ProtoSupplies). Cableado en docs/12, paso 5.
   #endif
 #elif defined(PLACA_LILYGO_T3S3_SX1262)
   // LILYGO T3-S3 (ESP32-S3 + SX1262) — TODO VERIFICAR todos los pines con el pinout oficial
