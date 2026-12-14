@@ -6,7 +6,7 @@ CAPS = [
   (1, 'Kit de pH DFRobot SEN0169-V2 (sonda y placa)', 'Farnell España (55,97 € + IVA)', 67.72),
   (1, 'Transmisor de nivel DFRobot KIT0139 con conversor', 'RobotShop Europa', 48.29),
   (1, 'Sensor de presencia de agua DFRobot SEN0204', 'RobotShop Europa', 13.09),
-  (1, 'Módulo RS485 a TTL de 3,3 V (MAX3485)', 'Desertcart España', 26.46),
+  (1, 'Módulo RS485 a TTL HW-97 (MAX485)', 'OpenELAB (envía a España)', 1.52),
   (1, 'Kit de 600 resistencias del 1 % (incluye 10 kΩ y 27 kΩ)', 'Leantec', 4.27),
   (1, 'Protoboard de 830 puntos (pegada en la caja estanca)', 'Estimación (material de taller)', 5.00),
   (1, 'Juego de cables dupont macho-hembra y macho-macho', 'Estimación (material de taller)', 5.00),

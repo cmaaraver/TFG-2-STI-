@@ -63,19 +63,19 @@ def oled(L, x, y, l1, l2, w=250):
 
 # ---------------------------------------------------------------- 1. Flujo general
 def flujo():
-    L = Lienzo(1500, 430, 'Calibración en 7 pasos · unos 45 min (65 min con el oxígeno)',
+    L = Lienzo(1500, 430, 'Calibración en 7 pasos · unos 65 min',
                'Naranja = lo hace la persona (Carlos o Rubén). Morado = lo hace Claude con calibrar.py. Cada paso termina con una comprobación.')
     pasos = [('1', 'Preparación', '10 min', 'Grabar firmware real.\nPuente IO15–GND.', '#2f7d6d'),
              ('2', 'Comprobar', '5 min', 'mv y leer:\n¿cableado bien?', '#2f7d6d'),
              ('3', 'pH', '20 min', 'Tampón 7 → ph7\nTampón 4 → ph4', '#8e3fd1'),
              ('4', 'Cero nivel', '5 min', 'Bidón vacío\n→ nivel0', '#1e5fd0'),
              ('5', '5 en 5 L', '15 min', 'Nivel cada 5 L.\nSEN0204 cambia a 1', '#1e5fd0'),
-             ('6', 'Oxígeno', '20 min', 'Solo con RS485:\nsal0 y o2_100', '#0e8fb5'),
+             ('6', 'Oxígeno', '20 min', 'Con el HW-97:\nsal0 y o2_100', '#0e8fb5'),
              ('7', 'Cerrar', '5 min', 'Quitar puente.\nComprobar la web', '#2f7d6d')]
     x0, wc, gap = 28, 196, 12
     for i, (n, nom, tmp, desc, col) in enumerate(pasos):
         x = x0 + i * (wc + gap)
-        opc = (n == '6')
+        opc = False   # el oxígeno ya no es opcional: el HW-97 llegó el 2026-12-09
         L.r(x, 100, wc, 250, '#fff', col, 12, 2.5, 'stroke-dasharray="8 5"' if opc else '')
         L.r(x, 100, wc, 54, col, col, 12)
         L.a(f'<rect x="{x}" y="138" width="{wc}" height="16" fill="{col}"/>')
@@ -86,7 +86,7 @@ def flujo():
         for k, lin in enumerate(desc.split('\n')):
             L.t(x + wc / 2, 228 + 22 * k, lin, 's', 'middle', 'font-size:14px')
         etiqueta_quien(L, x + 10, 315, 'PERSONA'); etiqueta_quien(L, x + 108, 315, 'CLAUDE')
-        if opc: L.t(x + wc / 2, 372, 'opcional hasta tener el RS485', 'warn', 'middle', 'font-size:12px')
+        if opc: L.t(x + wc / 2, 372, 'con el módulo RS485 HW-97', 'warn', 'middle', 'font-size:12px')
         if i < len(pasos) - 1: L.flecha(x + wc + 2, 225, x + wc + gap - 2, 225)
     L.t(28, 410, 'El orden importa: el pH va antes que el nivel, porque el comando reset (por si el pH sale mal) también borra el cero del nivel.', 'm', 'start')
     L.guardar('calib-flujo')
@@ -181,21 +181,21 @@ def pantallas():
     oled(L, 60, 110, 'MODO CALIBRACION', 'Monitor serie 115200')
     terminal(L, 380, 96, 560, [
         ('=== MODO CALIBRACION ===', 'monob'),
-        ('Comandos: leer | mv | ph7 | ph4 | nivel0 | sal |', 'mono'),
-        ('  sal0 | o2_100 | o2_cero | ver | reset | salir', 'mono'),
+        ('Comandos: leer | mv | o2 | buscar | ph7 | ph4 | nivel0', 'mono'),
+        ('  | sal | sal0 | o2_100 | o2_cero | ver | reset | salir', 'mono'),
         ('Esperando calentamiento de sensores (60 s)...', 'mono'),
         ('> mv', 'monob'),
         ('pH: 1512 mV   nivel: 483 mV (4.03 mA, 9 mm ...)', 'mono'),
         ('   agua: pin=0', 'mono'),
         ('> leer', 'monob'),
-        ('T=nan C  O2=nan mg/L  pH=6.98  nivel=0 mm', 'mono'),
-        ('   bat=0 mV  agua=0  rs485_err=1', 'mono'),
+        ('T=21.50 C  O2=8.90 mg/L  pH=6.98  nivel=0 mm', 'mono'),
+        ('   bat=0 mV  agua=0  rs485_err=0', 'mono'),
         ('> ph7', 'monob'),
         ('pH7 guardado: 1512.0 mV', 'mono'),
     ], 'Monitor serie · COM7 · 115200 · modo calibración')
     L.r(60, 300, 280, 250, '#fff', '#9aa8a2')
     L.t(76, 328, 'Cómo leer «leer»', 'b', 'start')
-    for k, lin in enumerate(['T y O2 = nan: sin RS485', '   (normal por ahora)', 'rs485_err=1: lo mismo', 'bat=0 mV: no se mide',
+    for k, lin in enumerate(['T y O2: del SEN0681', '   por el HW-97', 'rs485_err=0: contesta', 'bat=0 mV: no se mide',
                              '   en este montaje (normal)', 'agua=1: hay agua delante', '   del SEN0204']):
         L.t(76, 360 + 26 * k, lin, 's', 'start', 'font-size:14px')
     oled(L, 1000, 110, 'Enviando...', 'Siguiente: 14:59', 230)
@@ -324,7 +324,7 @@ def nivel():
 
 # ---------------------------------------------------------------- 6. Oxígeno
 def oxigeno():
-    L = Lienzo(1500, 740, 'Oxígeno (SEN0681): salinidad a 0 y punto del 100 % · solo con el módulo RS485',
+    L = Lienzo(1500, 740, 'Oxígeno (SEN0681): salinidad a 0 y punto del 100 % · con el módulo RS485 HW-97',
                'Claude pregunta antes de mandar sal0, o2_100 y o2_cero, porque escriben dentro del sensor.')
     # paso 1 salinidad
     L.r(28, 90, 440, 560, '#fff', '#9aa8a2')
@@ -372,7 +372,7 @@ def oxigeno():
                              'La T del SEN0681 tiene que dar lo mismo', 'que el termómetro, ±0,5 °C.',
                              'Cero con sulfito sódico: solo si lo hay', '(docs/13, apartado 5.3).']):
         L.t(ox + 20, 420 + 28 * k, lin, 's', 'start', 'font-size:15px')
-    L.t(28, 690, 'Si sale rs485_err=1: con la fuente apagada, cambiar entre sí los dupont de las columnas 6 y 7; si sigue, cambiar A y B en el módulo. No se rompe nada.', 'm', 'start')
+    L.t(28, 690, 'Si sale rs485_err=1: con la fuente apagada, comprobar DE+RE en la columna 8 y cambiar A con B en las bornas verdes (DI y RO no se cruzan). Luego los comandos o2 y buscar.', 'm', 'start')
     L.guardar('calib-oxigeno')
 
 for f in (flujo, puente, pantallas, ph, nivel, oxigeno):

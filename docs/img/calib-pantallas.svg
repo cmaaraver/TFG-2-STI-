@@ -21,22 +21,22 @@
 <rect x="380" y="96" width="560" height="24" rx="8" fill="#2c3a34" stroke="#2c3a34" stroke-width="1.5" />
 <text x="392" y="113" class="s" text-anchor="start" style="fill:#c9d6d0">Monitor serie · COM7 · 115200 · modo calibración</text>
 <text x="392" y="140" class="monob" text-anchor="start">=== MODO CALIBRACION ===</text>
-<text x="392" y="161" class="mono" text-anchor="start">Comandos: leer | mv | ph7 | ph4 | nivel0 | sal |</text>
-<text x="392" y="182" class="mono" text-anchor="start">  sal0 | o2_100 | o2_cero | ver | reset | salir</text>
+<text x="392" y="161" class="mono" text-anchor="start">Comandos: leer | mv | o2 | buscar | ph7 | ph4 | nivel0</text>
+<text x="392" y="182" class="mono" text-anchor="start">  | sal | sal0 | o2_100 | o2_cero | ver | reset | salir</text>
 <text x="392" y="203" class="mono" text-anchor="start">Esperando calentamiento de sensores (60 s)...</text>
 <text x="392" y="224" class="monob" text-anchor="start">> mv</text>
 <text x="392" y="245" class="mono" text-anchor="start">pH: 1512 mV   nivel: 483 mV (4.03 mA, 9 mm ...)</text>
 <text x="392" y="266" class="mono" text-anchor="start">   agua: pin=0</text>
 <text x="392" y="287" class="monob" text-anchor="start">> leer</text>
-<text x="392" y="308" class="mono" text-anchor="start">T=nan C  O2=nan mg/L  pH=6.98  nivel=0 mm</text>
-<text x="392" y="329" class="mono" text-anchor="start">   bat=0 mV  agua=0  rs485_err=1</text>
+<text x="392" y="308" class="mono" text-anchor="start">T=21.50 C  O2=8.90 mg/L  pH=6.98  nivel=0 mm</text>
+<text x="392" y="329" class="mono" text-anchor="start">   bat=0 mV  agua=0  rs485_err=0</text>
 <text x="392" y="350" class="monob" text-anchor="start">> ph7</text>
 <text x="392" y="371" class="mono" text-anchor="start">pH7 guardado: 1512.0 mV</text>
 <rect x="60" y="300" width="280" height="250" rx="10" fill="#fff" stroke="#9aa8a2" stroke-width="1.5" />
 <text x="76" y="328" class="b" text-anchor="start">Cómo leer «leer»</text>
-<text x="76" y="360" class="s" text-anchor="start" style="font-size:14px">T y O2 = nan: sin RS485</text>
-<text x="76" y="386" class="s" text-anchor="start" style="font-size:14px">   (normal por ahora)</text>
-<text x="76" y="412" class="s" text-anchor="start" style="font-size:14px">rs485_err=1: lo mismo</text>
+<text x="76" y="360" class="s" text-anchor="start" style="font-size:14px">T y O2: del SEN0681</text>
+<text x="76" y="386" class="s" text-anchor="start" style="font-size:14px">   por el HW-97</text>
+<text x="76" y="412" class="s" text-anchor="start" style="font-size:14px">rs485_err=0: contesta</text>
 <text x="76" y="438" class="s" text-anchor="start" style="font-size:14px">bat=0 mV: no se mide</text>
 <text x="76" y="464" class="s" text-anchor="start" style="font-size:14px">   en este montaje (normal)</text>
 <text x="76" y="490" class="s" text-anchor="start" style="font-size:14px">agua=1: hay agua delante</text>

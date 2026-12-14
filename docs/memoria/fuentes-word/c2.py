@@ -46,9 +46,11 @@ P('Es el sensor principal del proyecto y el que añadimos respecto al sistema de
   'Se comunica por RS485 con protocolo Modbus RTU: el nodo le pregunta y él contesta con los valores. Se alimenta '
   'entre 10 y 30 V (nosotros a 12 V) y consume unos 0,2 W. Tarda hasta 60 segundos en dar un valor estable, y por '
   'eso el nodo espera ese tiempo antes de leer.')
-P('Como la LILYGO no habla RS485 directamente, hace falta un **módulo conversor de RS485 a TTL de 3,3 V** (tipo '
-  'MAX3485) entre los dos. A la fecha de escribir esto ese módulo está por conseguir, y sin él no hay ni oxígeno ni '
-  'temperatura. [COMPLETAR: modelo del módulo RS485 que se ha usado al final]')
+P('Como la LILYGO no habla RS485 directamente, entre los dos va un **módulo conversor HW-97**, el típico módulo azul '
+  'con el chip MAX485. Tiene una tira con DI, DE, RE y RO hacia la LILYGO, otra con VCC, B, A y GND, y dos bornas '
+  'verdes para los hilos A y B del sensor. Lo alimentamos a **3,3 V** y no a 5 V: el módulo lleva resistencias de '
+  '10 kΩ que suben las patas de datos a VCC, y a 5 V el RO metería 5 V en un pin del ESP32, que solo aguanta 3,3 V. '
+  'DE y RE van unidos al GPIO25, así que con un solo pin el firmware elige si habla (1) o escucha (0).')
 P('Un detalle a tener en cuenta: el SEN0681 es la versión para agua de mar y trae un ajuste de salinidad. Como '
   'nuestra agua es de red (dulce), ese ajuste tiene que estar a 0 ‰. [COMPLETAR: valor de salinidad que traía de '
   'fábrica y cómo se dejó a 0]')
@@ -235,7 +237,7 @@ T(['Cant.', 'Material', 'Modelo', 'Uso'], [
     ['1', 'Sensor de presencia de agua', 'DFRobot SEN0204 (sin contacto)', 'Alarma de nivel mínimo'],
 ], anchos=[1.2, 4.6, 5.4, 4.8], titulo='Sensores')
 T(['Cant.', 'Material', 'Uso'], [
-    ['1', 'Módulo conversor RS485 a TTL de 3,3 V (tipo MAX3485) [COMPLETAR: modelo]', 'Leer el SEN0681 desde la LILYGO'],
+    ['1', 'Módulo conversor RS485 a TTL HW-97 (chip MAX485), alimentado a 3,3 V', 'Leer el SEN0681 desde la LILYGO'],
     ['1', 'Resistencia de 27 kΩ', 'Divisor de la salida del SEN0204 (en serie)'],
     ['1', 'Resistencia de 10 kΩ', 'A masa en el divisor del SEN0204'],
     ['1', 'Cable dupont hembra-hembra', 'Puente de calibración (IO15 a GND al arrancar)'],
@@ -379,6 +381,8 @@ T(['Comando', 'Qué hace'], [
     ['`mv`', 'Tensiones crudas en los pines (pH en mV, nivel en mV y mA, presencia de agua 0/1), para comprobar el cableado'],
     ['`ph7` / `ph4`', 'Guarda el punto del tampón de pH 7 / pH 4'],
     ['`nivel0`', 'Guarda el cero del nivel con el bidón vacío'],
+    ['`o2`', 'Registros crudos del SEN0681 (saturación, O2 y temperatura) para comprobar el mapa Modbus'],
+    ['`buscar`', 'Prueba el SEN0681 a 2400, 4800, 9600 y 19200 baudios'],
     ['`sal` / `sal0`', 'Lee la salinidad del SEN0681 / la pone a 0 (agua dulce)'],
     ['`o2_100` / `o2_cero`', 'Calibración del oxígeno al 100 % / a cero'],
     ['`ver` / `reset`', 'Enseña lo guardado / vuelve a la calibración de fábrica'],
@@ -393,7 +397,7 @@ B([
     '5 L apuntando la lectura para ajustar el % de la web.',
     '**Presencia de agua**: solo se comprueba que da 1 con agua detrás de la pared y 0 sin ella; si no, se cambia la '
     'sensibilidad con el botón SET de su placa.',
-    '**Oxígeno**: cuando tengamos el módulo RS485, se pone la salinidad a 0 (`sal0`), porque usamos agua de red, y '
+    '**Oxígeno**: con el módulo RS485 HW-97 conectado, se pone la salinidad a 0 (`sal0`), porque usamos agua de red, y '
     'se hace el punto del 100 % (`o2_100`) con la sonda al aire saturado de humedad. Se repite cada tres meses.',
 ])
 FIG(REPO + 'docs/img/calib-ph.png', 'Calibración del pH con los tampones 7 y 4', ancho=15)

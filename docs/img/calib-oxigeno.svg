@@ -10,7 +10,7 @@
 </style>
 <defs><marker id="fl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4f5b57"/></marker></defs>
 <rect width="1500" height="740" fill="#f6f8f7"/>
-<text x="28" y="38" class="h" text-anchor="start">Oxígeno (SEN0681): salinidad a 0 y punto del 100 % · solo con el módulo RS485</text>
+<text x="28" y="38" class="h" text-anchor="start">Oxígeno (SEN0681): salinidad a 0 y punto del 100 % · con el módulo RS485 HW-97</text>
 <text x="28" y="62" class="m" text-anchor="start">Claude pregunta antes de mandar sal0, o2_100 y o2_cero, porque escriben dentro del sensor.</text>
 <rect x="28" y="90" width="440" height="560" rx="10" fill="#fff" stroke="#9aa8a2" stroke-width="1.5" />
 <text x="48" y="122" class="b" text-anchor="start" style="font-size:18px">1. Salinidad a 0 (agua de red)</text>
@@ -75,5 +75,5 @@
 <text x="1052" y="504" class="s" text-anchor="start" style="font-size:15px">que el termómetro, ±0,5 °C.</text>
 <text x="1052" y="532" class="s" text-anchor="start" style="font-size:15px">Cero con sulfito sódico: solo si lo hay</text>
 <text x="1052" y="560" class="s" text-anchor="start" style="font-size:15px">(docs/13, apartado 5.3).</text>
-<text x="28" y="690" class="m" text-anchor="start">Si sale rs485_err=1: con la fuente apagada, cambiar entre sí los dupont de las columnas 6 y 7; si sigue, cambiar A y B en el módulo. No se rompe nada.</text>
+<text x="28" y="690" class="m" text-anchor="start">Si sale rs485_err=1: con la fuente apagada, comprobar DE+RE en la columna 8 y cambiar A con B en las bornas verdes (DI y RO no se cruzan). Luego los comandos o2 y buscar.</text>
 </svg>

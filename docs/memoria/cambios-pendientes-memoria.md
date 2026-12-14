@@ -10,7 +10,7 @@ regeneración.
 
 | Fecha | PR | Qué cambió | Dónde va en la memoria |
 |---|---|---|---|
-| 2026-12-09 | 29 | Llega el módulo RS485: **HW-97** (MAX485). Va a 3,3 V (pull-up de 10k a VCC), DE+RE unidos a GPIO25, A/B en las bornas verdes. Comandos nuevos `o2` y `buscar` en el modo calibración | Material y presupuesto (sustituir "MAX3485 [COMPLETAR: modelo]"), conexionado del SEN0681, tabla de comandos de calibración |
+| 2026-12-09 | 29 | Llega el módulo RS485: **HW-97** (MAX485). Va a 3,3 V (pull-up de 10k a VCC), DE+RE unidos a GPIO25, A/B en las bornas verdes. Comandos nuevos `o2` y `buscar` en el modo calibración | **Hecho el 14-12-2026 (PR 30)**: Word regenerado (60 págs) con el HW-97 en material, conexionado, comandos y presupuesto (1,52 €, total 888,00 €) |
 
 ## Datos que saldrán de la calibración (para los [COMPLETAR] del Word)
 
