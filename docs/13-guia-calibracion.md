@@ -12,7 +12,7 @@ Sensores que se calibran aquí:
 | pH SEN0169-V2 | Dos puntos con los tampones 7 y 4 | **Sí**, antes de dar por buenos los datos |
 | Nivel KIT0139 + conversor SEN0262 | Cero con el bidón vacío y tabla de 5 en 5 L | **Sí** (el cero), la tabla es recomendable |
 | Presencia de agua SEN0204 | Sensibilidad (botón SET) y sentido de la salida | Solo comprobar |
-| Oxígeno y temperatura SEN0681 (RS485) | Salinidad a 0 y, si se puede, oxígeno al 100 % | Solo cuando tengamos el **módulo RS485** |
+| Oxígeno y temperatura SEN0681 (RS485) | Salinidad a 0 y, si se puede, oxígeno al 100 % | Con el módulo RS485 **HW-97** conectado |
 
 No hay ADS1115, ni aislador, ni medida de batería, ni caudalímetro: en el monitor serie `bat=0 mV` es normal y el
 caudal no aparece.
@@ -59,8 +59,8 @@ Radio LoRa (5, 18, 19, 23, 26, 27, 33), pantalla (21, 22), IO0, IO2 e IO12 no se
    --- Nodo calidad agua, ciclo 1 ---
    Sesion restaurada            (o "Join OK (sesion nueva)")
    ```
-   Y ya **no** sale `[SIMULADO]`. A los 60 s envía y en la web aparecen los datos reales. Mientras no esté el
-   módulo RS485, la temperatura y el oxígeno salen sin dato (y el pH se compensa como si el agua estuviera a 25 °C).
+   Y ya **no** sale `[SIMULADO]`. A los 60 s envía y en la web aparecen los datos reales. Si el SEN0681 no
+   contestara, la temperatura y el oxígeno saldrían sin dato (y el pH se compensaría como si el agua estuviera a 25 °C).
 
 Para volver a la simulación: `pio run -e lilygo_t3_simulado -t upload --upload-port COM7`.
 
@@ -260,7 +260,7 @@ python calibrar.py COM7 mv leer                 # comprobación general (apartad
 python calibrar.py COM7 --sin-reset ph7         # sonda en el tampón 7 (la placa ya está en el menú)
 python calibrar.py COM7 --sin-reset ph4         # sonda en el tampón 4
 python calibrar.py COM7 --sin-reset nivel0 ver  # bidón vacío
-python calibrar.py COM7 --sin-reset sal         # con el módulo RS485
+python calibrar.py COM7 --sin-reset sal         # salinidad del SEN0681
 ```
 
 Reglas para Claude:

@@ -6,8 +6,8 @@ resultados. La explicación larga de cada sensor está en `docs/13-guia-calibrac
 hacer, en orden, con un dibujo de cada parte. Hay una versión en PDF para imprimir: `docs/14-checklist-calibracion.pdf`.
 (Los dibujos se vuelven a generar con `python3 img/calibracion-visual.py img/` y son editables en `img/calib-*.svg`.)
 
-**Tiempo total**: unos 45 min sin el oxígeno (pH 20 min, nivel 15 min, presencia de agua 5 min) y unos 20 min más
-con el SEN0681 y el módulo RS485 HW-97 (llegó el 2026-12-09).
+**Tiempo total**: unos 65 min (pH 20 min, nivel 15 min, presencia de agua 5 min y oxígeno 20 min con el SEN0681
+leído por el módulo RS485 HW-97).
 
 **Cómo se trabaja**: en cada paso, la persona hace lo de su columna y escribe en el chat **"listo"**. Claude manda el
 comando, enseña lo que sale y dice si está bien o hay que repetir. Claude no guarda nada (`ph7`, `ph4`, `nivel0`)
@@ -30,7 +30,7 @@ hasta que la lectura esté estable, y pregunta antes de escribir en el SEN0681 (
 | ☐ | Unos 25 L de agua del grifo cerca (5 garrafas) | Nivel y presencia de agua |
 | ☐ | Termómetro (cualquiera de cocina vale) | Comprobar la temperatura del SEN0681 |
 | ☐ | Polímetro | Comprobar tensiones si algo falla |
-| ☐ | Botella de plástico de 1,5 L con un poco de agua y film transparente | Oxígeno al 100 % (solo con RS485) |
+| ☐ | Botella de plástico de 1,5 L con un poco de agua y film transparente | Oxígeno al 100 % |
 | ☐ | (Opcional) sulfito sódico anhidro y una báscula | Oxígeno a cero; si no hay, se salta |
 | ☐ | Esta hoja impresa y un boli | Apuntar los resultados (apartado 9) |
 
@@ -57,7 +57,7 @@ Con la sonda de pH **en agua del grifo**, la de nivel **fuera del agua** y el bi
 | # | Persona | Claude | Bien si… |
 |---|---|---|---|
 | 3.1 | Escribe "listo" | `--sin-reset mv` | pH entre **1300 y 1700 mV** · nivel unos **480 mV** (≈ 4 mA) · `agua: pin=0` |
-| 3.2 | — | `--sin-reset leer` | `rs485_err=1` sin módulo RS485 (es normal) · `bat=0 mV` (es normal) |
+| 3.2 | — | `--sin-reset leer` | `rs485_err=0` (el SEN0681 contesta por el HW-97) · `bat=0 mV` (es normal) |
 
 Si algo no cuadra, se para aquí y se mira la tabla de `docs/13`, apartado 1. No tiene sentido calibrar con un cable
 suelto.
@@ -112,15 +112,13 @@ El SEN0204 tiene que estar ya pegado por fuera del bidón, a unos 12 cm del fond
   `src/sensores.cpp` y vuelve a grabar.
 - Es normal que cada paso no sea idéntico: el sensor tiene un error de unos ±25 mm en este bidón.
 
-## 7. Oxígeno y temperatura (SEN0681), solo con el módulo RS485 (20 min)
-
-Si todavía no está el módulo RS485, este apartado se salta y se pasa al 8.
+## 7. Oxígeno y temperatura (SEN0681) con el módulo RS485 HW-97 (20 min)
 
 ![Salinidad y calibración del oxígeno](img/calib-oxigeno.png)
 
 | # | Persona | Claude | Espera | Bien si… |
 |---|---|---|---|---|
-| 7.1 | Conecta el módulo RS485 y el SEN0681 (`docs/12`, paso 5) **con la fuente apagada**. Enciende. Mete la sonda en el bidón. "listo" | `calibrar.py COM7 leer` (con reinicio) | ~2 min | `rs485_err=0` |
+| 7.1 | Conecta el módulo HW-97 y el SEN0681 (`docs/12`, paso 5) **con la fuente apagada**. Enciende. Mete la sonda en el bidón. "listo" | `calibrar.py COM7 leer` (con reinicio) | ~2 min | `rs485_err=0` |
 | 7.2 | Mide el agua con el termómetro y dice la temperatura | Compara con `T=` | | Diferencia de **±0,5 °C** como mucho |
 | 7.3 | — | `sal` | | Apunta lo que trae de fábrica |
 | 7.4 | Dice "sí" a poner la salinidad a 0 (agua de red) | `sal0` (solo si no era 0) | | `Salinidad a 0: OK` y la nueva lectura da 0 |

@@ -122,7 +122,7 @@ T(['Parte', 'Estado', 'Comentario'], [
     ['Gateway wAP LR8 configurado', 'Hecho', 'Configurado y dado de alta el 12-11-2026; falta subirlo al mástil'],
     ['Enlace de radio nodo → gateway', 'Hecho en pruebas', 'Join y envíos correctos desde el aula, con la señal muy justa'],
     ['Firmware del nodo', 'Hecho', 'Versión real revisada pin a pin y lista para grabar (25-11-2026), con modo calibración ampliado. Compila en los 4 entornos; en la placa sigue grabada la versión con datos simulados hasta montar los sensores'],
-    ['Conexionado de los sensores', 'En curso', 'Montaje en la protoboard de la caja estanca, con guía cable a cable y pines comprobados con la serigrafía real (24-11-2026); falta conseguir el módulo RS485'],
+    ['Conexionado de los sensores', 'En curso', 'Montaje en la protoboard de la caja estanca, con guía cable a cable y pines comprobados con la serigrafía real (24-11-2026); módulo RS485 HW-97 conectado el 09-12-2026'],
     ['Calibración de los sensores', 'Pendiente', 'Guía paso a paso preparada (25-11-2026): pH con tampones 7 y 4, cero del nivel, sensibilidad del SEN0204 y salinidad del SEN0681'],
     ['Gateway en el mástil de la azotea', 'Pendiente', '[COMPLETAR: fecha de montaje en la azotea]'],
     ['Pruebas de una semana con sensores reales', 'Pendiente', '[COMPLETAR: fechas y resultado de la semana de pruebas]'],

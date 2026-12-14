@@ -48,7 +48,7 @@ T(['Señal', 'Pin de la LILYGO', 'Va a', 'Notas'], [
     ['Presencia de agua', 'IO4 (GPIO4)', 'Cable verde de la placa del SEN0204 por 27 kΩ en serie y 10 kΩ a masa', 'Sensibilidad con el botón SET de la placa'],
     ['Libre', 'GPIO34', 'Sin conectar', 'Era el caudalímetro, que no tenemos'],
     ['Calibración', 'IO15 (GPIO15)', 'Puente a masa', 'Puesto al arrancar = modo calibración'],
-    ['RS485', 'IO13, IO14 e IO25', 'DI, RO y DE/RE del módulo RS485', 'Si no lee, cruzar 13 y 14'],
+    ['RS485', 'IO13, IO14 e IO25', 'DI, RO y DE+RE del módulo HW-97', 'VCC a 3V3. Si no lee, cambiar A con B'],
     ['Radio y pantalla', 'Internos', '—', 'No se tocan'],
     ['Sin usar', 'GPIO12 y pin de 5 V', '—', 'GPIO12 es un pin de arranque'],
 ], anchos=[2.8, 3.2, 6.0, 4.0], titulo='Tabla de conexiones del nodo', tam=9)
@@ -196,7 +196,7 @@ B([
     'Los equipos de radio (LILYGO y gateway) serán para la banda de 868 MHz y con marcado CE.',
     'Los sensores serán los indicados en la memoria o equivalentes con la misma salida (RS485 Modbus, 4-20 mA, '
     'tensión de 0 a 3 V o pulsos), para no tener que cambiar el firmware.',
-    'El módulo RS485 será de 3,3 V. No vale uno de 5 V, porque su salida dañaría el pin de la LILYGO.',
+    'El módulo RS485 (HW-97, chip MAX485) se alimentará a 3,3 V. A 5 V su salida RO, con la pull-up de 10 kΩ a VCC, dañaría el pin de la LILYGO.',
     'Las resistencias, de 1/4 W y, a ser posible, del 1 % de tolerancia.',
     'La protoboard tendrá las líneas de alimentación continuas de punta a punta (se comprueba con el polímetro) y '
     'las puntas de los cables de los sensores irán estañadas.',
@@ -279,7 +279,7 @@ B([
     'equivalente.',
     'El **cargador USB con batería de respaldo** se valora con un mini SAI con salida USB de 5 V. '
     '[COMPLETAR: modelo del cargador con batería que se ha usado de verdad]',
-    'El **módulo RS485** es el único componente que no estaba en el centro a la fecha de redacción.',
+    'El **módulo RS485** (HW-97) es el único componente que no estaba en el centro: llegó el 09-12-2026.',
     'El **cable de red** de la bajada se ha valorado con 20 m. No es de intemperie, así que tiene que ir bajo tubo. '
     '[COMPLETAR: metros reales de cable]',
     'Las piezas de la parte hidráulica y la caja son las de la lista de material del proyecto. '
@@ -342,7 +342,7 @@ P('También aprendimos a no fiarnos solo de los papeles: los pines que el esquem
   'antes de encender nos ha ahorrado más de un susto.')
 H(3, 'Limitaciones')
 B([
-    'Sin el módulo RS485 no hay ni oxígeno ni temperatura, que es justo la medida que queríamos añadir.',
+    'El módulo RS485 HW-97 lleva un MAX485, pensado para 5 V; a 3,3 V va fuera de su hoja de datos, aunque con cables cortos y 4800 baudios funciona. Si fallara, hay un plan B a 5 V con un divisor en la salida RO.',
     'Las entradas analógicas del ESP32 son menos precisas que un convertidor dedicado. Se compensa con la '
     'calibración en dos puntos, pero no es un equipo de laboratorio.',
     'El sensor de nivel está pensado para 5 m y nuestro bidón mide unos 40 cm, así que tiene poca resolución (unos ±1,5 L).',
